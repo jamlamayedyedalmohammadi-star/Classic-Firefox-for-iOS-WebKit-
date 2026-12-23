@@ -1,0 +1,28 @@
+name: Build Firefox 9.1 IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - name: Download Firefox 9.1 Release Asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download v9.1-src -R ${{ github.repository }} -p "*.tar.gz"
+
+      - name: Extract Firefox 9.1 source
+        run: |
+          mkdir -p firefox-src
+          tar -xzf *.tar.gz -C firefox-src --strip-components=1
+          ls -la firefox-src
+
+      - name: Inspect Xcode & Bootstrap
+        working-directory: firefox-src
+        run: |
+          xcodebuild -version
+          ls -la /Applications/Xcode*.app || true
+          chmod +x bootstrap.sh
+          ./bootstrap.sh
