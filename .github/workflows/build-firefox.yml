@@ -17,12 +17,11 @@ jobs:
         run: |
           mkdir -p firefox-src
           tar -xzf *.tar.gz -C firefox-src --strip-components=1
-          ls -la firefox-src
 
-      - name: Inspect Xcode & Bootstrap
+      - name: Inspect Environment & Cartfile
         working-directory: firefox-src
         run: |
-          xcodebuild -version
           ls -la /Applications/Xcode*.app || true
-          chmod +x bootstrap.sh
-          ./bootstrap.sh
+          cat bootstrap.sh
+          echo "=== CARTFILE ==="
+          cat Cartfile
