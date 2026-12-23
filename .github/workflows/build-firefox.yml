@@ -3,9 +3,13 @@ name: Build Firefox 9.1 IPA
 on:
   workflow_dispatch:
 
+concurrency:
+  group: firefox-build
+  cancel-in-progress: true
+
 jobs:
-  build:
-    runs-on: macos-latest
+  inspect:
+    runs-on: ubuntu-latest
     steps:
       - name: Download Firefox 9.1 Release Asset
         env:
@@ -13,15 +17,11 @@ jobs:
         run: |
           gh release download v9.1-src -R ${{ github.repository }} -p "*.tar.gz"
 
-      - name: Extract Firefox 9.1 source
+      - name: Extract & Inspect Files
         run: |
           mkdir -p firefox-src
           tar -xzf *.tar.gz -C firefox-src --strip-components=1
-
-      - name: Inspect Environment & Cartfile
-        working-directory: firefox-src
-        run: |
-          ls -la /Applications/Xcode*.app || true
+          cd firefox-src
           cat bootstrap.sh
           echo "=== CARTFILE ==="
           cat Cartfile
