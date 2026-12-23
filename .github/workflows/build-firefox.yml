@@ -22,9 +22,10 @@ jobs:
           mkdir -p firefox-src
           tar -xzf *.tar.gz -C firefox-src --strip-components=1
 
-      - name: Patch Swift Version & Bootstrap Carthage
+      - name: Check Installed Xcodes & Diagnose Alamofire
         working-directory: firefox-src
         run: |
+          ls -la /Applications/Xcode*.app || true
           cat << 'EOF' > fix.xcconfig
           SWIFT_VERSION = 5.0
           IPHONEOS_DEPLOYMENT_TARGET = 13.0
@@ -34,4 +35,4 @@ jobs:
           CODE_SIGNING_ALLOWED = NO
           EOF
           export XCODE_XCCONFIG_FILE="$PWD/fix.xcconfig"
-          carthage bootstrap --platform ios --use-xcframeworks --no-use-binaries --cache-builds
+          carthage bootstrap Alamofire --platform ios --use-xcframeworks --no-use-binaries || tail -n 60 /var/folders/*/*/*/carthage-xcodebuild.*.log
